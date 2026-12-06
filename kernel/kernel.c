@@ -416,9 +416,12 @@ void kernel_main(void)
     }
 
     /* 5. Initialize integrated core modules once */
-    dbg("A: nvidia_fb_init SKIPPED");
-    /* nvidia_fb_init() disabled for the real-hardware test (screen went blank after the boot animation) */
-    serial_write_line("[nebula] framebuffer skipped (test)");
+dbg("A: nvidia_fb_init");
+if (nvidia_fb_init() == 0) {
+    serial_write_line("[nebula] framebuffer ready");
+} else {
+    serial_write_line("[nebula] framebuffer not available; falling back to text mode");
+}
 
     dbg("B: nebula_system_init");
     nebula_system_init();
