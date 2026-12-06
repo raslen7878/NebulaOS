@@ -4,3 +4,7 @@ build/
 *.log
 imgui/
 *.tar.gz
+disk.img
+projects.zip
+*.img
+*.zip
