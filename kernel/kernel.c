@@ -70,6 +70,8 @@ static void dbg(const char *s)
         v[i] = (unsigned short)(unsigned char)s[i] | (0x4F << 8);
     for (; i < 80; i++)
         v[i] = ' ' | (0x4F << 8);
+    for (volatile unsigned long w = 0; w < 300000000UL; w++)
+        ;   /* pause so the marker can be read */
 }
 
 /* ============================================================
@@ -414,12 +416,9 @@ void kernel_main(void)
     }
 
     /* 5. Initialize integrated core modules once */
-    dbg("A: nvidia_fb_init");
-    if (nvidia_fb_init() == 0) {
-        serial_write_line("[nebula] framebuffer ready");
-    } else {
-        serial_write_line("[nebula] framebuffer not available; falling back to text mode");
-    }
+    dbg("A: nvidia_fb_init SKIPPED");
+    /* nvidia_fb_init() disabled for the real-hardware test (screen went blank after the boot animation) */
+    serial_write_line("[nebula] framebuffer skipped (test)");
 
     dbg("B: nebula_system_init");
     nebula_system_init();

@@ -171,6 +171,10 @@ static void fb_draw_circle_point(uint32_t cx, uint32_t cy, int x, int y, uint32_
 
 int nvidia_fb_init(void)
 {
+#ifndef NVIDIA_FB_UNSAFE
+    vgacon_print("[fb] raw NVIDIA framebuffer disabled (BAR0 = GPU registers)\n");
+    return -1;
+#endif
     uint8_t bus = 0, slot = 0, func = 0;
     uint64_t bar0;
     uint32_t cmd;
