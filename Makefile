@@ -41,10 +41,7 @@ CORE_SRCS = core/system_integration.c core/ai_core.c core/hw_detect.c
 CORE_SRCS += core/device_manager.c
 CORE_SRCS += core/logging.c core/timer.c core/shell.c core/user.c core/desktop.c core/disk_fs.c
 CORE_SRCS += core/smart_power_manager.c core/power_monitor.c core/ai_math_coprocessor.c core/ultra_fast_data_bridge.c core/app_manager.c core/system_info.c
-CORE_SRCS += core/quantum_sleep_mode.c core/anti_gravity_cooling.c
-CORE_SRCS += core/negative_charging_system.c
 CORE_SRCS += core/dynamic_memory_manager.c core/multicore_ai_scheduler.c
-CORE_SRCS += core/quantum_encryption.c core/teleportation_transfer.c core/time_dilation_mode.c
 CORE_SRCS += core/data_bridge.c core/cpu_ram_bridge.c
 CORE_SRCS += core/ram_monitor.c core/access_predictor.c core/ai_model_bridge.c core/smart_memory_system.c
 CORE_SRCS += core/process_energy_tracker.c core/hibernation_manager.c core/acpi_driver.c
@@ -71,10 +68,7 @@ CORE_OBJS = $(BUILD_DIR)/system_integration.o $(BUILD_DIR)/ai_core.o $(BUILD_DIR
 CORE_OBJS += $(BUILD_DIR)/device_manager.o
 CORE_OBJS += $(BUILD_DIR)/logging.o $(BUILD_DIR)/timer.o $(BUILD_DIR)/shell.o $(BUILD_DIR)/user.o $(BUILD_DIR)/desktop.o $(BUILD_DIR)/disk_fs.o
 CORE_OBJS += $(BUILD_DIR)/smart_power_manager.o $(BUILD_DIR)/power_monitor.o $(BUILD_DIR)/ai_math_coprocessor.o $(BUILD_DIR)/ultra_fast_data_bridge.o $(BUILD_DIR)/app_manager.o $(BUILD_DIR)/system_info.o
-CORE_OBJS += $(BUILD_DIR)/quantum_sleep_mode.o $(BUILD_DIR)/anti_gravity_cooling.o
-CORE_OBJS += $(BUILD_DIR)/negative_charging_system.o
 CORE_OBJS += $(BUILD_DIR)/dynamic_memory_manager.o $(BUILD_DIR)/multicore_ai_scheduler.o
-CORE_OBJS += $(BUILD_DIR)/quantum_encryption.o $(BUILD_DIR)/teleportation_transfer.o $(BUILD_DIR)/time_dilation_mode.o
 CORE_OBJS += $(BUILD_DIR)/data_bridge.o $(BUILD_DIR)/cpu_ram_bridge.o
 CORE_OBJS += $(BUILD_DIR)/ram_monitor.o $(BUILD_DIR)/access_predictor.o $(BUILD_DIR)/ai_model_bridge.o $(BUILD_DIR)/smart_memory_system.o $(BUILD_DIR)/formal_verification.o $(BUILD_DIR)/smart_memory_optimizations.o $(BUILD_DIR)/storage.o $(BUILD_DIR)/spinlock.o $(BUILD_DIR)/ramdisk.o $(BUILD_DIR)/vmm.o
 CORE_OBJS += $(BUILD_DIR)/process_energy_tracker.o $(BUILD_DIR)/hibernation_manager.o $(BUILD_DIR)/acpi_driver.o
@@ -277,35 +271,11 @@ $(BUILD_DIR)/system_info.o: core/system_info.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 	@echo "  [CC]    $< -> $@"
 
-$(BUILD_DIR)/quantum_sleep_mode.o: core/quantum_sleep_mode.c | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -c $< -o $@
-	@echo "  [CC]    $< -> $@"
-
-$(BUILD_DIR)/anti_gravity_cooling.o: core/anti_gravity_cooling.c | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -c $< -o $@
-	@echo "  [CC]    $< -> $@"
-
-$(BUILD_DIR)/negative_charging_system.o: core/negative_charging_system.c | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -c $< -o $@
-	@echo "  [CC]    $< -> $@"
-
 $(BUILD_DIR)/dynamic_memory_manager.o: core/dynamic_memory_manager.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 	@echo "  [CC]    $< -> $@"
 
 $(BUILD_DIR)/multicore_ai_scheduler.o: core/multicore_ai_scheduler.c | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -c $< -o $@
-	@echo "  [CC]    $< -> $@"
-
-$(BUILD_DIR)/quantum_encryption.o: core/quantum_encryption.c | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -c $< -o $@
-	@echo "  [CC]    $< -> $@"
-
-$(BUILD_DIR)/teleportation_transfer.o: core/teleportation_transfer.c | $(BUILD_DIR)
-	$(CC) $(CFLAGS) -c $< -o $@
-	@echo "  [CC]    $< -> $@"
-
-$(BUILD_DIR)/time_dilation_mode.o: core/time_dilation_mode.c | $(BUILD_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 	@echo "  [CC]    $< -> $@"
 
