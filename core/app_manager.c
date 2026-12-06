@@ -10,10 +10,6 @@
 #include "../include/stdio.h"
 #include "../include/ai_math_coprocessor.h"
 #include "../include/ultra_fast_data_bridge.h"
-#include "../include/quantum_sleep_mode.h"
-#include "../include/anti_gravity_cooling.h"
-#include "../include/teleportation_transfer.h"
-#include "../include/time_dilation_mode.h"
 
 static int app_run_stub(int argc, char **argv)
 {
@@ -42,39 +38,6 @@ static nebula_app_t g_apps[] = {
         .name = "data-bridge",
         .description = "Ultra-Fast Data Bridge",
         .init = ultra_fast_bridge_init,
-        .run = app_run_stub,
-        .shutdown = app_shutdown_stub,
-        .state = APP_STATE_INACTIVE
-    },
-    {
-
-        .name = "quantum-sleep",
-        .description = "Quantum Sleep Mode",
-        .init = quantum_sleep_init,
-        .run = app_run_stub,
-        .shutdown = app_shutdown_stub,
-        .state = APP_STATE_INACTIVE
-    },
-    {
-        .name = "anti-gravity",
-        .description = "Anti-Gravity Cooling",
-        .init = anti_gravity_cooling_init,
-        .run = app_run_stub,
-        .shutdown = app_shutdown_stub,
-        .state = APP_STATE_INACTIVE
-    },
-    {
-        .name = "teleport",
-        .description = "Teleportation Transfer",
-        .init = teleportation_transfer_init,
-        .run = app_run_stub,
-        .shutdown = app_shutdown_stub,
-        .state = APP_STATE_INACTIVE
-    },
-    {
-        .name = "time-dilation",
-        .description = "Time Dilation Mode",
-        .init = time_dilation_mode_init,
         .run = app_run_stub,
         .shutdown = app_shutdown_stub,
         .state = APP_STATE_INACTIVE
