@@ -1,0 +1,246 @@
+# NebulaOS - Bare Metal Operating System Makefile
+
+# Toolchain
+CROSS_COMPILE ?=
+CC      = $(CROSS_COMPILE)gcc
+AS      = $(CROSS_COMPILE)as
+LD      = $(CROSS_COMPILE)ld
+OBJCOPY = $(CROSS_COMPILE)objcopy
+
+# Flags
+CFLAGS  = -Wall -Wextra -m32 -ffreestanding -fno-stack-protector
+CFLAGS += -fno-builtin -nostdlib -Os
+CFLAGS += -Iinclude
+
+ASFLAGS = --32
+
+LDFLAGS = -T linker.ld
+
+# Directories
+BUILD_DIR = build
+
+# Source files
+KERNEL_SRCS = kernel/kernel.c kernel/vt.c
+KERNEL_SRCS += kernel/sched/scheduler.c
+DRIVER_SRCS = drivers/vgacon.c drivers/keyboard.c
+DRIVER_SRCS += drivers/disk/ata.c drivers/disk/fat32.c
+DRIVER_SRCS += drivers/network.c
+LIB_SRCS = lib/fs.c lib/file_explorer.c fs/ext2.c lib/stdio.c
+CORE_SRCS = core/system_integration.c core/ai_core.c core/hw_detect.c
+CORE_SRCS += core/pixel_lock.c core/troll_screen.c core/shell.c core/user.c
+SECURITY_SRCS = security/security_stubs.c
+ARCH_SRCS = arch/gdt.c arch/idt.c arch/pic.c arch/irq.c arch/timer.c
+ARCH_ASM = arch/gdt_idt.asm
+BOOT_ASM = boot/boot.S
+MM_SRCS = mm/memory.c
+SYS_SRCS = sys/syscall.c
+LOADER_SRCS = loader/elf.c
+
+# Object files
+KERNEL_OBJS = $(BUILD_DIR)/kernel.o $(BUILD_DIR)/vt.o
+KERNEL_OBJS += $(BUILD_DIR)/scheduler.o
+DRIVER_OBJS = $(BUILD_DIR)/vgacon.o $(BUILD_DIR)/keyboard.o
+DRIVER_OBJS += $(BUILD_DIR)/ata.o $(BUILD_DIR)/fat32.o
+DRIVER_OBJS += $(BUILD_DIR)/network.o
+LIB_OBJS = $(BUILD_DIR)/fs.o $(BUILD_DIR)/file_explorer.o $(BUILD_DIR)/ext2.o $(BUILD_DIR)/stdio.o
+CORE_OBJS = $(BUILD_DIR)/system_integration.o $(BUILD_DIR)/ai_core.o $(BUILD_DIR)/hw_detect.o
+CORE_OBJS += $(BUILD_DIR)/pixel_lock.o $(BUILD_DIR)/troll_screen.o $(BUILD_DIR)/shell.o $(BUILD_DIR)/user.o
+SECURITY_OBJS = $(BUILD_DIR)/security_stubs.o
+ARCH_OBJS = $(BUILD_DIR)/gdt.o $(BUILD_DIR)/idt.o $(BUILD_DIR)/pic.o $(BUILD_DIR)/irq.o $(BUILD_DIR)/timer.o
+ARCH_ASM_OBJS = $(BUILD_DIR)/gdt_idt.o $(BUILD_DIR)/context_switch.o
+BOOT_ASM_OBJS = $(BUILD_DIR)/boot.o
+MM_OBJS = $(BUILD_DIR)/memory.o
+SYS_OBJS = $(BUILD_DIR)/syscall.o
+LOADER_OBJS = $(BUILD_DIR)/elf.o
+ALL_OBJS = $(BOOT_ASM_OBJS) $(KERNEL_OBJS) $(DRIVER_OBJS) $(LIB_OBJS) $(CORE_OBJS) $(SECURITY_OBJS) $(ARCH_OBJS) $(ARCH_ASM_OBJS) $(MM_OBJS) $(SYS_OBJS) $(LOADER_OBJS)
+
+# Targets
+ELF_TARGET = $(BUILD_DIR)/nebula.elf
+BIN_TARGET = $(BUILD_DIR)/nebula.bin
+
+# Default target
+all: $(BIN_TARGET)
+
+# Build directory
+$(BUILD_DIR):
+	mkdir -p $(BUILD_DIR)
+	mkdir -p $(BUILD_DIR)/kernel
+	mkdir -p $(BUILD_DIR)/drivers
+
+# Compile kernel
+$(BUILD_DIR)/kernel.o: kernel/kernel.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "  [CC]    $< -> $@"
+
+$(BUILD_DIR)/vt.o: kernel/vt.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "  [CC]    $< -> $@"
+
+# Compile drivers
+$(BUILD_DIR)/vgacon.o: drivers/vgacon.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "  [CC]    $< -> $@"
+
+$(BUILD_DIR)/keyboard.o: drivers/keyboard.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "  [CC]    $< -> $@"
+
+# Compile disk drivers
+$(BUILD_DIR)/ata.o: drivers/disk/ata.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "  [CC]    $< -> $@"
+
+$(BUILD_DIR)/fat32.o: drivers/disk/fat32.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "  [CC]    $< -> $@"
+
+$(BUILD_DIR)/network.o: drivers/network.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "  [CC]    $< -> $@"
+
+# Compile lib
+$(BUILD_DIR)/fs.o: lib/fs.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "  [CC]    $< -> $@"
+
+$(BUILD_DIR)/file_explorer.o: lib/file_explorer.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "  [CC]    $< -> $@"
+
+$(BUILD_DIR)/ext2.o: fs/ext2.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "  [CC]    $< -> $@"
+
+$(BUILD_DIR)/stdio.o: lib/stdio.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "  [CC]    $< -> $@"
+
+# Compile core
+$(BUILD_DIR)/system_integration.o: core/system_integration.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "  [CC]    $< -> $@"
+
+$(BUILD_DIR)/ai_core.o: core/ai_core.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "  [CC]    $< -> $@"
+
+$(BUILD_DIR)/hw_detect.o: core/hw_detect.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "  [CC]    $< -> $@"
+
+$(BUILD_DIR)/pixel_lock.o: core/pixel_lock.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "  [CC]    $< -> $@"
+
+$(BUILD_DIR)/troll_screen.o: core/troll_screen.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "  [CC]    $< -> $@"
+
+$(BUILD_DIR)/shell.o: core/shell.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "  [CC]    $< -> $@"
+
+$(BUILD_DIR)/user.o: core/user.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "  [CC]    $< -> $@"
+
+# Compile security
+$(BUILD_DIR)/security_stubs.o: security/security_stubs.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "  [CC]    $< -> $@"
+
+# Compile arch
+$(BUILD_DIR)/gdt.o: arch/gdt.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "  [CC]    $< -> $@"
+
+$(BUILD_DIR)/idt.o: arch/idt.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "  [CC]    $< -> $@"
+
+$(BUILD_DIR)/pic.o: arch/pic.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "  [CC]    $< -> $@"
+
+$(BUILD_DIR)/irq.o: arch/irq.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "  [CC]    $< -> $@"
+
+$(BUILD_DIR)/timer.o: arch/timer.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "  [CC]    $< -> $@"
+
+$(BUILD_DIR)/gdt_idt.o: arch/gdt_idt.asm | $(BUILD_DIR)
+	$(AS) $(ASFLAGS) $< -o $@
+	@echo "  [ASM]   $< -> $@"
+
+# Compile memory management
+$(BUILD_DIR)/memory.o: mm/memory.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "  [CC]    $< -> $@"
+
+# Compile syscalls
+$(BUILD_DIR)/syscall.o: sys/syscall.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "  [CC]    $< -> $@"
+
+# Compile scheduler
+$(BUILD_DIR)/scheduler.o: kernel/sched/scheduler.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "  [CC]    $< -> $@"
+
+$(BUILD_DIR)/context_switch.o: kernel/sched/context_switch.asm | $(BUILD_DIR)
+	$(AS) $(ASFLAGS) $< -o $@
+	@echo "  [ASM]   $< -> $@"
+
+$(BUILD_DIR)/boot.o: boot/boot.S | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "  [CC]    $< -> $@"
+
+# Compile ELF loader
+$(BUILD_DIR)/elf.o: loader/elf.c | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+	@echo "  [CC]    $< -> $@"
+
+# Link
+$(ELF_TARGET): $(ALL_OBJS)
+	$(LD) $(LDFLAGS) -o $@ $^
+	@echo "  [LD]    Linked -> $@"
+
+# Convert to raw binary
+$(BIN_TARGET): $(ELF_TARGET)
+	$(OBJCOPY) -O binary $< $@
+	@echo "  [BIN]   Created -> $@"
+	@echo ""
+	@echo "✓ NebulaOS build complete!"
+	@echo "  ELF: $(ELF_TARGET)"
+	@echo "  BIN: $(BIN_TARGET)"
+	@echo ""
+	@echo "File size: $$(wc -c < $(BIN_TARGET)) bytes"
+
+# Clean
+clean:
+	rm -rf $(BUILD_DIR)
+	@echo "Cleaned."
+
+# Test with QEMU
+qemu: $(ELF_TARGET)
+	@echo "Running NebulaOS in QEMU..."
+	qemu-system-i386 -kernel $<
+
+qemu-graphic: $(ELF_TARGET)
+	@echo "Running NebulaOS in QEMU graphic mode..."
+	qemu-system-i386 -kernel $<
+
+# Help
+help:
+	@echo "NebulaOS Makefile"
+	@echo ""
+	@echo "Targets:"
+	@echo "  all          - Build nebula.bin (default)"
+	@echo "  clean        - Remove build artifacts"
+	@echo "  qemu         - Test with QEMU"
+	@echo "  qemu-graphic - Test with QEMU in graphic mode"
+	@echo "  help         - Show this help"
+
+.PHONY: all clean qemu qemu-graphic help

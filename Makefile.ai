@@ -1,0 +1,274 @@
+# hwtbl AI Firmware Makefile
+# Build system for the neural network firmware
+
+# Toolchain
+CROSS_COMPILE ?=
+CC      = $(CROSS_COMPILE)gcc
+AR      = $(CROSS_COMPILE)ar
+OBJCOPY = $(CROSS_COMPILE)objcopy
+RUSTC   = rustc
+GAS     = $(CROSS_COMPILE)as
+GNATMAKE = gnatmake
+
+# Flags
+CFLAGS  = -Wall -Wextra -O2 -std=c11
+CFLAGS += -I./ai/include
+CFLAGS += -fpack-struct
+CFLAGS += -ffunction-sections -fdata-sections
+
+# For firmware build (more restrictive)
+CFLAGS_FW = $(CFLAGS) -Os -m32 -ffreestanding -fno-stack-protector
+CFLAGS_FW += -fno-builtin -nostdlib
+
+# Directories
+SRC_DIR   = ai/core
+TOOL_DIR  = tools
+TEST_DIR  = tests/ai
+INC_DIR   = ai/include
+BUILD_DIR = build/ai
+
+# Source files
+LIB_SRCS = $(SRC_DIR)/ai_core.c $(SRC_DIR)/hw_detect.c $(SRC_DIR)/anti_brick.c $(SRC_DIR)/hyperboot.c $(SRC_DIR)/data_bridge.c $(SRC_DIR)/cpu_ram_bridge.c $(SRC_DIR)/runtime_integrity.c $(SRC_DIR)/anti_tamper.c $(SRC_DIR)/camouflage.c $(SRC_DIR)/self_healing.c $(SRC_DIR)/troll_screen.c $(SRC_DIR)/decoy_fs.c $(SRC_DIR)/pixel_lock.c
+LIB_OBJS = $(BUILD_DIR)/ai_core.o $(BUILD_DIR)/hw_detect.o $(BUILD_DIR)/anti_brick.o $(BUILD_DIR)/hyperboot.o $(BUILD_DIR)/data_bridge.o $(BUILD_DIR)/cpu_ram_bridge.o $(BUILD_DIR)/runtime_integrity.o $(BUILD_DIR)/anti_tamper.o $(BUILD_DIR)/camouflage.o $(BUILD_DIR)/self_healing.o $(BUILD_DIR)/troll_screen.o $(BUILD_DIR)/decoy_fs.o $(BUILD_DIR)/pixel_lock.o
+
+# Multi-language drivers
+RUST_SRC   = security/secure_boot.rs
+RUST_OBJ   = $(BUILD_DIR)/secure_boot.o
+ASM_SRC    = boot/boot_stub.S
+ASM_OBJ    = $(BUILD_DIR)/boot_stub.o
+ADA_SRC    = security/safety_monitor.adb
+ADA_ADA    = $(BUILD_DIR)/safety_monitor.o
+
+# Targets
+LIB_TARGET   = $(BUILD_DIR)/libhwtbl_ai.a
+TOOL_TARGET  = $(BUILD_DIR)/hwtbl_generator
+CLI_TARGET   = $(BUILD_DIR)/hwtbl_cli
+FW_TARGET    = $(BUILD_DIR)/hwtbl_ai_fw.o
+TEST_TARGET  = $(BUILD_DIR)/test_anti_brick
+HB_TEST_TARGET = $(BUILD_DIR)/test_hyperboot
+DB_TEST_TARGET = $(BUILD_DIR)/test_data_bridge
+CRB_TEST_TARGET = $(BUILD_DIR)/test_cpu_ram_bridge
+INT_TEST_TARGET = $(BUILD_DIR)/test_integration
+SEC_TEST_TARGET = $(BUILD_DIR)/test_security
+
+# Default target
+all: $(LIB_TARGET) $(TOOL_TARGET) $(CLI_TARGET) $(TEST_TARGET) $(HB_TEST_TARGET) $(DB_TEST_TARGET) $(CRB_TEST_TARGET) $(INT_TEST_TARGET) $(SEC_TEST_TARGET)
+
+# Firmware target (for embedding in ROM)
+firmware: $(FW_TARGET)
+
+# Build directory
+$(BUILD_DIR):
+	mkdir -p $(BUILD_DIR)
+
+# Library objects
+$(BUILD_DIR)/ai_core.o: $(SRC_DIR)/ai_core.c $(INC_DIR)/hwtbl_ai.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/hw_detect.o: $(SRC_DIR)/hw_detect.c $(INC_DIR)/hwtbl_ai.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/anti_brick.o: $(SRC_DIR)/anti_brick.c $(INC_DIR)/anti_brick.h $(INC_DIR)/hwtbl_ai.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/hyperboot.o: $(SRC_DIR)/hyperboot.c $(INC_DIR)/hyperboot.h $(INC_DIR)/anti_brick.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/data_bridge.o: $(SRC_DIR)/data_bridge.c $(INC_DIR)/data_bridge.h $(INC_DIR)/hyperboot.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/cpu_ram_bridge.o: $(SRC_DIR)/cpu_ram_bridge.c $(INC_DIR)/cpu_ram_bridge.h $(INC_DIR)/data_bridge.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/runtime_integrity.o: $(SRC_DIR)/runtime_integrity.c $(INC_DIR)/runtime_integrity.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/anti_tamper.o: $(SRC_DIR)/anti_tamper.c $(INC_DIR)/anti_tamper.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/camouflage.o: $(SRC_DIR)/camouflage.c $(INC_DIR)/camouflage.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/self_healing.o: $(SRC_DIR)/self_healing.c $(INC_DIR)/self_healing.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/troll_screen.o: $(SRC_DIR)/troll_screen.c $(INC_DIR)/troll_screen.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/decoy_fs.o: $(SRC_DIR)/decoy_fs.c $(INC_DIR)/decoy_fs.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/pixel_lock.o: $(SRC_DIR)/pixel_lock.c $(INC_DIR)/pixel_lock.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/test_anti_brick.o: $(TEST_DIR)/test_anti_brick.c $(INC_DIR)/anti_brick.h $(INC_DIR)/hwtbl_ai.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/test_hyperboot.o: $(TEST_DIR)/test_hyperboot.c $(INC_DIR)/hyperboot.h $(INC_DIR)/anti_brick.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/test_data_bridge.o: $(TEST_DIR)/test_data_bridge.c $(INC_DIR)/data_bridge.h $(INC_DIR)/hyperboot.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/test_cpu_ram_bridge.o: $(TEST_DIR)/test_cpu_ram_bridge.c $(INC_DIR)/cpu_ram_bridge.h $(INC_DIR)/data_bridge.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/test_integration.o: $(TEST_DIR)/test_integration.c $(INC_DIR)/anti_brick.h $(INC_DIR)/hyperboot.h $(INC_DIR)/hwtbl_ai.h $(INC_DIR)/data_bridge.h $(INC_DIR)/cpu_ram_bridge.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+$(BUILD_DIR)/test_security.o: $(TEST_DIR)/test_security.c $(INC_DIR)/anti_brick.h $(INC_DIR)/hyperboot.h $(INC_DIR)/hwtbl_ai.h $(INC_DIR)/data_bridge.h $(INC_DIR)/cpu_ram_bridge.h $(INC_DIR)/runtime_integrity.h $(INC_DIR)/anti_tamper.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) -c $< -o $@
+
+# Static library
+$(LIB_TARGET): $(LIB_OBJS)
+	$(AR) rcs $@ $^
+
+# CLI tool
+$(TOOL_TARGET): $(TOOL_DIR)/hwtbl_generator.c $(LIB_OBJS)
+	$(CC) $(CFLAGS) -DHWTBL_GENERATOR_CLI $< $(LIB_OBJS) -lm -o $@
+
+# Main CLI tool
+$(CLI_TARGET): $(TOOL_DIR)/hwtbl_cli.c $(LIB_OBJS)
+	$(CC) $(CFLAGS) $< $(LIB_OBJS) -lm -o $@
+
+# Test tool
+$(TEST_TARGET): $(TEST_DIR)/test_anti_brick.c $(LIB_OBJS)
+	$(CC) $(CFLAGS) $< $(LIB_OBJS) -lm -o $@
+
+# HyperBoot test tool
+$(HB_TEST_TARGET): $(TEST_DIR)/test_hyperboot.c $(LIB_OBJS)
+	$(CC) $(CFLAGS) $< $(LIB_OBJS) -lm -o $@
+
+# Data Bridge test tool
+$(DB_TEST_TARGET): $(TEST_DIR)/test_data_bridge.c $(LIB_OBJS)
+	$(CC) $(CFLAGS) $< $(LIB_OBJS) -lm -o $@
+
+# CPU-RAM Bridge test tool
+$(CRB_TEST_TARGET): $(TEST_DIR)/test_cpu_ram_bridge.c $(LIB_OBJS)
+	$(CC) $(CFLAGS) $< $(LIB_OBJS) -lm -o $@
+
+# Integration test tool
+$(INT_TEST_TARGET): $(TEST_DIR)/test_integration.c $(LIB_OBJS)
+	$(CC) $(CFLAGS) $< $(LIB_OBJS) -lm -o $@
+
+# Security test tool
+$(SEC_TEST_TARGET): $(TEST_DIR)/test_security.c $(LIB_OBJS)
+	$(CC) $(CFLAGS) $< $(LIB_OBJS) -lm -o $@
+
+# Firmware object (32-bit, position-independent, for CBFS)
+$(FW_TARGET): $(LIB_OBJS)
+	$(CC) $(CFLAGS_FW) -r $^ -o $@
+
+# ===========================
+# Multi-Language Driver Rules
+# ===========================
+
+# Rust secure boot driver
+$(RUST_OBJ): $(RUST_SRC) | $(BUILD_DIR)
+	$(RUSTC) --crate-type staticlib --emit=obj -o $@ $<
+	@echo "  [RUST]  $< -> $@"
+
+# Assembly boot stub
+$(ASM_OBJ): $(ASM_SRC) | $(BUILD_DIR)
+	$(GAS) --32 -o $@ $<
+	@echo "  [ASM]   $< -> $@"
+
+# Ada safety monitor
+$(ADA_ADA): $(ADA_SRC) | $(BUILD_DIR)
+	$(GNATMAKE) -c $< -D $(BUILD_DIR)
+	@echo "  [ADA]   $< -> $@"
+
+# Clean
+clean:
+	rm -rf $(BUILD_DIR)
+
+# Install to CBFS (requires cbfstool)
+install: $(FW_TARGET)
+	@echo "Use: cbfstool <rom> add -f $(FW_TARGET) -n hwtbl_ai -t raw"
+
+# Test
+test: $(TEST_TARGET)
+	./$(TEST_TARGET)
+
+# Test anti-brick specific
+test-ab: $(TEST_TARGET)
+	./$(TEST_TARGET) 3
+
+# Test hyperboot
+test-hb: $(HB_TEST_TARGET)
+	./$(HB_TEST_TARGET)
+
+# Test data bridge
+test-db: $(DB_TEST_TARGET)
+	./$(DB_TEST_TARGET) 6
+
+# Test CPU-RAM bridge
+test-crb: $(CRB_TEST_TARGET)
+	./$(CRB_TEST_TARGET) 5
+
+# Test integration (full system)
+test-int: $(INT_TEST_TARGET)
+	./$(INT_TEST_TARGET)
+
+# Test ultimate security
+test-sec: $(SEC_TEST_TARGET)
+	./$(SEC_TEST_TARGET)
+
+# Help
+help:
+	@echo "hwtbl AI Firmware Makefile"
+	@echo ""
+	@echo "Targets:"
+	@echo "  all        - Build everything (default)"
+	@echo "  firmware   - Build firmware object for CBFS embedding"
+	@echo "  multi-lang - Build all multi-language drivers"
+	@echo "  clean      - Remove build artifacts"
+	@echo "  install    - Show CBFS installation command"
+	@echo ""
+	@echo "Tests:"
+	@echo "  test       - Run all tests"
+	@echo "  test-ab    - Test anti-brick system"
+	@echo "  test-hb    - Test hyperboot"
+	@echo "  test-db    - Test data bridge"
+	@echo "  test-crb   - Test CPU-RAM bridge"
+	@echo "  test-int   - Test full integration"
+	@echo "  test-sec   - Test ultimate security (8 layers)"
+	@echo ""
+	@echo "CLI:"
+	@echo "  run-cli    - Run the hwtbl CLI tool"
+	@echo ""
+	@echo "Multi-Language:"
+	@echo "  rust-driver  - Build Rust secure boot"
+	@echo "  asm-driver   - Build Assembly boot stub"
+	@echo "  ada-driver   - Build Ada safety monitor"
+	@echo ""
+	@echo "Examples:"
+	@echo "  make                   # Build everything"
+	@echo "  make multi-lang        # Build Rust + ASM + Ada drivers"
+	@echo "  make firmware          # Build for firmware embedding"
+	@echo "  make test-int          # Run integration test"
+	@echo "  make run-cli           # Run CLI tool"
+	@echo "  CROSS_COMPILE=i686-elf- make firmware  # Cross-compile"
+
+# Run CLI
+run-cli: $(CLI_TARGET)
+	./$(CLI_TARGET) help
+
+# Multi-language driver builds
+rust-driver: $(RUST_OBJ)
+	@echo "Rust secure boot driver built successfully"
+
+asm-driver: $(ASM_OBJ)
+	@echo "Assembly boot stub built successfully"
+
+ada-driver: $(ADA_ADA)
+	@echo "Ada safety monitor built successfully"
+
+# All multi-language drivers
+multi-lang: rust-driver asm-driver ada-driver
+	@echo "\n✓ All multi-language drivers built successfully"
+	@echo "  - Rust: secure_boot.rs (Memory-safe security)"
+	@echo "  - ASM:  boot_stub.S (Ultra-fast boot)"
+	@echo "  - Ada:  safety_monitor.adb (Fault-tolerant monitoring)"
+
+.PHONY: all firmware clean install test test-ab test-hb test-db test-crb test-int test-sec help run-cli multi-lang rust-driver asm-driver ada-driver

@@ -1,0 +1,126 @@
+V "GNAT Lib v10"
+P ZX
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV SPARK_05
+
+U safety_monitor%b	safety_monitor.adb	6c689b17 NE OO PK
+W interfaces%s		interfac.ads		interfac.ali
+W system%s		system.ads		system.ali
+
+U safety_monitor%s	safety_monitor.ads	e3c80dc4 EE NE OO PK
+W interfaces%s		interfac.ads		interfac.ali
+W system%s		system.ads		system.ali
+
+D interfac.ads		20230707070819 5ab55268 interfaces%s
+D safety_monitor.ads	20260505135415 ff48b3a8 safety_monitor%s
+D safety_monitor.adb	20260505135430 8fa096d3 safety_monitor%b
+D system.ads		20230707070819 4635ec04 system%s
+G a e
+G c Z s b [initialize_monitor safety_monitor 54 14 none]
+G c Z s b [add_sensor_reading safety_monitor 55 14 none]
+G c Z s b [define_check safety_monitor 56 14 none]
+G c Z s b [run_all_checks safety_monitor 58 14 none]
+G c Z s b [get_overall_health safety_monitor 59 13 none]
+G c Z s b [is_system_safe safety_monitor 60 13 none]
+G c Z s b [print_status safety_monitor 61 14 none]
+G c Z s b [arm_watchdog safety_monitor 63 14 none]
+G c Z s b [pet_watchdog safety_monitor 64 14 none]
+G c Z s b [watchdog_expired safety_monitor 65 13 none]
+G c Z s b [get_timestamp_ms safety_monitor 71 13 none]
+G c Z s s [sensor_readingIP safety_monitor 20 9 none]
+G c Z s s [Tsensor_tableBIP safety_monitor 28 4 none]
+G c Z s s [safety_checkIP safety_monitor 30 9 none]
+G c Z s s [Tcheck_tableBIP safety_monitor 39 4 none]
+G c Z s s [monitor_stateIP safety_monitor 41 9 none]
+X 1 interfac.ads
+38K9*Interfaces 184e15 2|2w6 2r22 3|2w6 2r22
+74M9*Unsigned_32 2|6r29 9r35 25r22 31r24 42r26 48r26 49r26 50r26 51r26 56r66
+. 70r24 71r37 3|6r37 42r66
+X 2 safety_monitor.ads
+4K9*Safety_Monitor 69E4 73l5 73e19 3|4b14 107l5 107t19
+6m4*MONITOR_MAGIC{1|74M9} 42r41 3|13r31
+7i4*MAX_SENSORS{natural} 28r37 3|35r31
+8i4*MAX_CHECKS{natural} 39r36 3|45r30
+9m4*WATCHDOG_TIMEOUT_MS{1|74M9} 3|104r79
+12I12*Temp_T{integer} 21r22
+13I12*Volt_T{integer} 22r22
+14I12*Freq_T{integer} 23r22
+15I12*RPM_T{integer} 24r22
+17E9*Health_Status 17e72 47r26 59r63 3|79r63
+17n27*HEALTHY{17E9} 47r43 3|16r31 73r64
+17n36*WARNING{17E9} 3|74r67
+17n45*DEGRADED{17E9}
+17n55*CRITICAL{17E9} 3|75r36 86r38
+17n65*FAILED{17E9} 3|86r75
+18E9*Check_Result 18e68 35r24
+18n26*CHECK_PASSED{18E9} 3|27r42 68r45
+18n40*CHECK_FAILED{18E9} 3|64r45
+18n54*CHECK_TIMEOUT{18E9}
+20R9*Sensor_Reading 26e14 28r53 55r77 3|33r77
+21i7*Temperature{12I12} 3|22m31
+22i7*Voltage{13I12} 3|22m49
+23i7*Frequency{14I12} 3|22m63
+24i7*Fan_Speed{15I12} 3|22m79
+25m7*Timestamp_MS{1|74M9} 3|22m95 38r42
+28A9*Sensor_Table(20R9)<integer> 45r26
+30R9*Safety_Check 37e14 39r51
+31m7*Check_ID{1|74M9} 3|26m27 47m43
+32a7*Description{string} 3|29m27 49m43 53m46
+33i7*Threshold{integer} 3|48m43 63r60
+34i7*Last_Value{integer} 3|63r30
+35e7*Last_Result{18E9} 3|27m27 64m30 68m30
+36i7*Consecutive_Failures{natural} 3|28m27 65m30 65r71 69m30
+39A9*Check_Table(30R9)<integer> 46r26
+41R9*Monitor_State 52e14 54r46 55r49 56r43 58r45 59r41 60r37 61r36 3|11r46
+. 33r49 42r43 58r45 79r41 84r37 89r36
+42m7*Magic{1|74M9} 3|13m13
+43i7*Sensor_Count{natural} 3|14m13 35r16 36m16 36r38 37r31
+44i7*Check_Count{natural} 3|15m13 45r16 46m16 46r37 47r30 48r30 49r30 53r33
+. 60r27
+45a7*Sensors{28A9} 3|21r22 22m16 37m16
+46a7*Checks{39A9} 3|25r22 26m16 27m16 28m16 29m16 47m16 48m16 49m16 53m19
+. 63r19 63r49 64m19 65m19 65r60 68m19 69m19
+47e7*Overall_Health{17E9} 3|16m13 73m46 74m49 75m18 81r20 86r20 86r57
+48m7*Last_Update_MS{1|74M9} 3|17m13 38m16
+49m7*Uptime_MS{1|74M9}
+50m7*Total_Checks{1|74M9} 3|18m13 61m16 61r38
+51m7*Total_Failures{1|74M9} 3|19m13 66m19 66r43 73r16 74r19
+54U14*Initialize_Monitor 54<34 3|11b14 31l8 31t26
+54r34 State{41R9} 3|11b34 13m7 14m7 15m7 16m7 17m7 18m7 19m7 21r16 22m10
+. 25r16 26m10 27m10 28m10 29m10
+55U14*Add_Sensor_Reading 55=34 55>64 3|33b14 40l8 40t26
+55r34 State{41R9} 3|33b34 35r10 36m10 36r32 37m10 37r25 38m10
+55r64 Reading{20R9} 3|33b64 37r48 38r34
+56U14*Define_Check 56=28 56>58 57>27 57>45 3|42b14 56l8 56t20
+56r28 State{41R9} 3|42b28 45r10 46m10 46r31 47m10 47r24 48m10 48r24 49m10
+. 49r24 53m13 53r27
+56m58 ID{1|74M9} 3|42b58 47r55
+57a27 Desc{string} 3|43b27 51r49 53r67 53r72 53r86
+57i45 Threshold{integer} 3|43b45 48r56
+58U14*Run_All_Checks 58=30 3|58b14 77l8 77t22
+58r30 State{41R9} 3|58b30 60r21 61m10 61r32 63r13 63r43 64m13 65m13 65r54
+. 66m13 66r37 68m13 69m13 73r10 73m40 74r13 74m43 75m12
+59V13*Get_Overall_Health{17E9} 59>33 3|79b13 82l8 82t26
+59r33 State{41R9} 3|79b33 81r14
+60V13*Is_System_Safe{boolean} 60>29 3|84b13 87l8 87t22
+60r29 State{41R9} 3|84b29 86r14 86r51
+61U14*Print_Status 61>28 3|89b14 89t69
+61r28 State{41R9} 3|89b28
+63U14*Arm_Watchdog 3|91b14 95l8 95t20
+64U14*Pet_Watchdog 3|97b14 100l8 100t20
+65V13*Watchdog_Expired{boolean} 3|102b13 105l8 105t24
+69b4 Watchdog_Armed{boolean} 3|93m7 99r10 104r14
+70m4 Watchdog_Start_MS{1|74M9} 3|94m7 99m30 104r58
+71V13 Get_Timestamp_MS{1|74M9} 3|6b13 9l8 9t24 17s31 94s28 99s51 104s39
+X 3 safety_monitor.adb
+21i11 I{integer} 22r24
+25i11 I{integer} 26r24 27r24 28r24 29r24
+51i13 L{natural} 53r61 53r99
+60i11 I{integer} 63r27 63r57 64r27 65r27 65r68 68r27 69r27
+X 4 system.ads
+37K9*System 2|1w6 3|1w6 4|156e11
+
