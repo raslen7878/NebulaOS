@@ -64,8 +64,6 @@ static void dbg(const char *s)
         v[i] = (unsigned short)(unsigned char)s[i] | (0x4F << 8);
     for (; i < 80; i++)
         v[i] = ' ' | (0x4F << 8);
-    for (volatile unsigned long w = 0; w < 300000000UL; w++)
-        ;   /* pause so the marker can be read */
 }
 
 /* ============================================================
@@ -249,6 +247,7 @@ void kernel_main(void)
 {
     int i;
 
+    dbg("S0: kernel_main start");
     serial_init();
     serial_write_line("[diag] serial_init ok");
     serial_write_line("[diag] kernel_main reached");
@@ -263,6 +262,7 @@ void kernel_main(void)
     }
 
     serial_write_line("[diag] framebuffer probe start");
+    dbg("S1: framebuffer_init");
     if (framebuffer_init() == 0) {
         serial_write_line("[nebula] framebuffer detected");
         serial_write("[fb] address: ");
@@ -292,26 +292,32 @@ void kernel_main(void)
        ============================================================ */
 
     /* 1. GDT - جدول الوصف العالمي */
+    dbg("S2: gdt_init");
     gdt_init();
     serial_write_line("[nebula] gdt ready");
 
     /* 2. IDT - جدول المقاطعات */
+    dbg("S3: idt_init");
     idt_init();
     serial_write_line("[nebula] idt ready");
 
     /* 3. PIC - إعادة توجيه المقاطعات */
+    dbg("S4: pic_init");
     pic_init();
     serial_write_line("[nebula] pic ready");
 
     /* 4. Memory - إدارة الذاكرة */
+    dbg("S5: memory_init");
     memory_init();
     serial_write_line("[nebula] memory ready");
 
     /* 5. CPU discovery and system core feature setup */
+    dbg("S6: cpu_init");
     cpu_init();
     serial_write_line("[nebula] cpu driver ready");
 
     /* 6. Timer - PIT 100Hz */
+    dbg("S7: pit_init");
     pit_init(100);
     pit_register_callback(cpu_scheduler_tick);
     irq_register_handler(0, pit_irq_handler);
@@ -319,16 +325,19 @@ void kernel_main(void)
     serial_write_line("[nebula] pit ready");
 
     /* 7. Keyboard - IRQ1 */
+    dbg("S8: kbd_init");
     kbd_init();
     irq_register_handler(1, keyboard_irq_handler);
     pic_enable_irq(1);
     serial_write_line("[nebula] keyboard ready");
 
     /* 7. ATA Disk Driver */
+    dbg("S9: ata_init");
     ata_init();
     serial_write_line("[nebula] ata ready");
 
     /* 8. FAT32 Filesystem */
+    dbg("S10: disk_fs_init");
     if (disk_fs_init() == 0) {
         char label[32];
         if (disk_fs_get_volume_label(label, sizeof(label)) == 0) {
@@ -341,23 +350,29 @@ void kernel_main(void)
     }
 
     /* 8.5 RAM filesystem for shell/userland */
+    dbg("S11: fs_init");
     fs_init();
     serial_write_line("[nebula] vfs ready");
 
     /* 9. Syscalls */
+    dbg("S12: syscall_init");
     syscall_init();
     serial_write_line("[nebula] syscalls ready");
 
     /* 10. Scheduler */
+    dbg("S13: scheduler_init");
     scheduler_init();
 
     /* 11. Process Management */
+    dbg("S14: process_init");
     process_init();
 
     /* 12. IPC */
+    dbg("S15: ipc_init");
     ipc_init();
 
     /* 13. Advanced fault handling */
+    dbg("S16: page_fault_init");
     page_fault_init();
     serial_write_line("[nebula] core runtime ready");
 
@@ -366,6 +381,7 @@ void kernel_main(void)
        ============================================================ */
 
     /* تهيئة VGA */
+    dbg("S17: vgacon_init");
     vgacon_init();
     vgacon_clear();
 
