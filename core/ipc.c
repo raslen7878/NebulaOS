@@ -2,6 +2,7 @@
 
 #include "../include/ipc.h"
 #include "../include/string.h"
+#include "../include/system.h"
 
 static pipe_t g_pipes[MAX_PIPES];
 static shm_segment_t g_shm_segments[MAX_SHM_SEGMENTS];
