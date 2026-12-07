@@ -10,6 +10,7 @@
 #include "storage.h"
 #include "vgacon.h"
 #include <stdio.h>
+#include <stdarg.h>
 
 /* File flags */
 #define O_RDONLY    0x0000
@@ -130,10 +131,17 @@ void logging_log(int level, int facility, const char *message)
 /* ============================================================
    logging_vlog - تسجيل رسالة مع arguments
    ============================================================ */
+int vsnprintf(char *str, size_t size, const char *format, va_list args);
+
 void logging_vlog(int level, int facility, const char *format, ...)
 {
-    /* For now, just log the format string without formatting */
-    logging_log(level, facility, format);
+    char message[256];
+    va_list args;
+
+    va_start(args, format);
+    vsnprintf(message, sizeof(message), format, args);
+    va_end(args);
+    logging_log(level, facility, message);
 }
 
 /* ============================================================
