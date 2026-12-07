@@ -15,6 +15,10 @@
 
 static char g_current_dir[256] = "/";
 
+/* output capture, implemented in drivers/vgacon.c */
+extern void vgacon_capture_begin(char *buf, int size);
+extern int vgacon_capture_end(void);
+
 static int shell_read_char(char *ch)
 {
     if (kbd_getchar_nonblock(ch)) {
@@ -181,7 +185,8 @@ int cmd_help(int argc, char **argv)
 {
     (void)argc;
     (void)argv;
-    vgacon_print("help clear ls cd pwd cat mkdir touch write rm cp mv ping diskinfo diskls uptime schedtest\n");
+    vgacon_print("help clear ls cd pwd cat echo mkdir touch write rm cp mv ping diskinfo diskls uptime schedtest\n");
+    vgacon_print("redirect output with:  command > file   or   command >> file\n");
     vgacon_print("whoami id login logout su useradd groupadd groups\n");
     return 0;
 }
@@ -559,8 +564,43 @@ int cmd_ping(int argc, char **argv)
     return -1;
 }
 
-int shell_execute(shell_cmd_t *cmd)
+/* --- redirection support: begin --- */
+static char g_capture_buf[1024];
+static char g_file_buf[2048];
+
+static int cmd_echo(int argc, char **argv)
 {
+    int index;
+
+    for (index = 1; index < argc; index++) {
+        if (index > 1) vgacon_print(" ");
+        vgacon_print(argv[index]);
+    }
+    vgacon_print("\n");
+    return 0;
+}
+
+static int shell_write_file(const char *path, const char *data, int append)
+{
+    int fd = fs_open(path);
+    int old_length = 0;
+
+    g_file_buf[0] = '\0';
+    if (fd < 0) {
+        if (fs_create(path, "") < 0) return -1;
+    } else if (append) {
+        old_length = fs_read(fd, g_file_buf, sizeof(g_file_buf) / 2 - 1);
+        if (old_length < 0) old_length = 0;
+        g_file_buf[old_length] = '\0';
+    }
+    shell_append(g_file_buf, sizeof(g_file_buf), data);
+    return fs_write(path, g_file_buf);
+}
+/* --- redirection support: end --- */
+
+static int shell_dispatch(shell_cmd_t *cmd)
+{
+    if (strcmp(cmd->cmd, "echo") == 0) return cmd_echo(cmd->argc, cmd->args);
     if (strcmp(cmd->cmd, "help") == 0) return cmd_help(cmd->argc, cmd->args);
     if (strcmp(cmd->cmd, "clear") == 0) return cmd_clear(cmd->argc, cmd->args);
     if (strcmp(cmd->cmd, "ls") == 0) return cmd_ls(cmd->argc, cmd->args);
@@ -590,6 +630,46 @@ int shell_execute(shell_cmd_t *cmd)
     vgacon_print(cmd->cmd);
     vgacon_print("\n");
     return -1;
+}
+
+int shell_execute(shell_cmd_t *cmd)
+{
+    int index;
+    int append = 0;
+    int result;
+    const char *target = 0;
+    char path[256];
+
+    for (index = 1; index < cmd->argc; index++) {
+        if (strcmp(cmd->args[index], ">") == 0 || strcmp(cmd->args[index], ">>") == 0) {
+            append = cmd->args[index][1] == '>';
+            if (index + 1 >= cmd->argc) {
+                vgacon_print("syntax error: missing file name after redirection\n");
+                return -1;
+            }
+            target = cmd->args[index + 1];
+            cmd->argc = index;
+            cmd->args[index] = 0;
+            break;
+        }
+    }
+    if (!target) return shell_dispatch(cmd);
+
+    shell_path(target, path, sizeof(path));
+    vgacon_capture_begin(g_capture_buf, sizeof(g_capture_buf));
+    result = shell_dispatch(cmd);
+    vgacon_capture_end();
+
+    if (result < 0) {
+        /* the command failed: show its message and leave the file untouched */
+        vgacon_print(g_capture_buf);
+        return result;
+    }
+    if (shell_write_file(path, g_capture_buf, append) < 0) {
+        vgacon_print("redirect: cannot write file\n");
+        return -1;
+    }
+    return result;
 }
 
 void shell_run(void)

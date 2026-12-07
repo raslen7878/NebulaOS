@@ -174,10 +174,44 @@ int vgacon_scroll(int lines)
 /* ============================================================
    vgacon_putchar (مستخرج من vt.c - do_con_trol + do_con_write)
    ============================================================ */
+/* ============================================================
+   Output capture: while active, vgacon_putchar() stores characters in a
+   buffer instead of drawing them (used by the shell for "cmd > file").
+   ============================================================ */
+static char *capture_buf = 0;
+static int capture_size = 0;
+static int capture_len = 0;
+
+void vgacon_capture_begin(char *buf, int size)
+{
+    capture_buf = buf;
+    capture_size = size;
+    capture_len = 0;
+    if (buf && size > 0)
+        buf[0] = '\0';
+}
+
+int vgacon_capture_end(void)
+{
+    int len = capture_len;
+    capture_buf = 0;
+    capture_size = 0;
+    capture_len = 0;
+    return len;
+}
+
 int vgacon_putchar(char c)
 {
     volatile unsigned short *vga = (volatile unsigned short *)vga_vram_base;
     unsigned short cell;
+
+    if (capture_buf) {
+        if (capture_len < capture_size - 1) {
+            capture_buf[capture_len++] = c;
+            capture_buf[capture_len] = '\0';
+        }
+        return c;
+    }
 
     if (serial_mirror_enabled && serial_is_ready()) {
         serial_putchar(c);
