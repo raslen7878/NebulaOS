@@ -221,7 +221,7 @@ static void boot_animation(const char *message)
 static void delay(void)
 {
     volatile int i;
-    for (i = 0; i < 2000000; i++)
+    for (i = 0; i < 200000; i++)
         ;
 }
 
