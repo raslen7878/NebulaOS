@@ -17,3 +17,4 @@ projects.zip
 *.bak
 *.ali
 mouse.pipe
+iso/boot/nebula.elf
